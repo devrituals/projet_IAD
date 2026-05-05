@@ -69,7 +69,7 @@ if __name__ == "__main__":
         next_state, reward = env.step(action)
         state = next_state
         
-        # On attend 2.5 seconde avant le prochain mouvement pour quand puissent voir
-        time.sleep(2.5)
+        # On attend 2.25 seconde avant le prochain mouvement pour quand puissent voir
+        time.sleep(2.25)
         
     print("\nFin de la démonstration.")
