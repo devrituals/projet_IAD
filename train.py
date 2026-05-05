@@ -3,13 +3,12 @@ import matplotlib.pyplot as plt
 from simulation import TrafficEnvironment
 from agent import QLearningAgent
 
-def run_baseline(env, episodes=200, steps=100):
+def run_baseline(env, episodes=500, steps=100):
     rewards = []
     for _ in range(episodes):
         env.reset()
         episode_reward = 0
         for t in range(steps):
-            # Politique Baseline : Alternance fixe (change tous les 5 pas)
             action = 1 if t % 5 == 0 else 0
             _, reward = env.step(action)
             episode_reward += reward
@@ -49,20 +48,21 @@ def plot_results(q_rewards, baseline_rewards, title, filename):
     plt.close()
 
 if __name__ == "__main__":
-    # --- SCÉNARIO 1 : Trafic Équilibré ---
-    print("Lancement Scénario 1 : Équilibré...")
+    # Entraînement Scénario Équilibré
+    print("Entraînement Scénario 1 : Équilibré...")
     env_eq = TrafficEnvironment(lambda_ns=0.3, lambda_ew=0.3)
     agent_eq = QLearningAgent(state_space_shape=(5, 5, 5, 5, 2))
+    base_rw_eq = run_baseline(env_eq)
+    q_rw_eq = train_qlearning(env_eq, agent_eq)
+    plot_results(q_rw_eq, base_rw_eq, 'Comparaison - Trafic Équilibré', 'convergence_equilibree.png')
+    np.save('q_table_eq.npy', agent_eq.q_table) # SAUVEGARDE DU MODELE
 
-    baseline_rewards_eq = run_baseline(env_eq, episodes=500)
-    q_rewards_eq = train_qlearning(env_eq, agent_eq, episodes=500)
-    plot_results(q_rewards_eq, baseline_rewards_eq, 'Comparaison - Trafic Équilibré', 'convergence_equilibree.png')
-
-    # --- SCÉNARIO 2 : Trafic Asymétrique ---
-    print("\nLancement Scénario 2 : Asymétrique...")
+    # Entraînement Scénario Asymétrique
+    print("Entraînement Scénario 2 : Asymétrique...")
     env_asy = TrafficEnvironment(lambda_ns=0.6, lambda_ew=0.1)
     agent_asy = QLearningAgent(state_space_shape=(5, 5, 5, 5, 2))
-
-    baseline_rewards_asy = run_baseline(env_asy, episodes=500)
-    q_rewards_asy = train_qlearning(env_asy, agent_asy, episodes=500)
-    plot_results(q_rewards_asy, baseline_rewards_asy, 'Comparaison - Trafic Asymétrique', 'convergence_asymetrique.png')
+    base_rw_asy = run_baseline(env_asy)
+    q_rw_asy = train_qlearning(env_asy, agent_asy)
+    plot_results(q_rw_asy, base_rw_asy, 'Comparaison - Trafic Asymétrique', 'convergence_asymetrique.png')
+    np.save('q_table_asy.npy', agent_asy.q_table) # SAUVEGARDE DU MODELE
+    print("Entraînement terminé. Modèles sauvegardés.")
